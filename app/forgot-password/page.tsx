@@ -4,24 +4,19 @@ import { useActionState, useEffect, useState } from 'react'
 import Link from 'next/link'
 import {
   forgotPasswordAction,
-  verifyRecoveryOtpAction,
+  verifyRecoveryOtpOnlyAction,
   type AuthState,
 } from '@/app/auth/actions'
 import { createClient } from '@/src/lib/supabase/client'
 import { OtpInput } from '@/app/components/auth/OtpInput'
-import { PasswordStrengthMeter } from '@/app/components/auth/PasswordStrengthMeter'
 import {
   KeyRound,
   Mail,
-  Lock,
   ArrowRight,
-  ArrowLeft,
   AlertCircle,
   Loader2,
   RefreshCw,
   CheckCircle2,
-  Eye,
-  EyeOff,
   ShieldCheck,
 } from 'lucide-react'
 
@@ -29,18 +24,16 @@ export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
   const [step, setStep] = useState<'request' | 'verify'>('request')
   const [otp, setOtp] = useState('')
-  const [newPassword, setNewPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
 
-  // Step 1: Request OTP / Reset action
+  // Step 1: Request OTP
   const [reqState, reqFormAction, isReqPending] = useActionState<AuthState | null, FormData>(
     forgotPasswordAction,
     null
   )
 
-  // Step 2: Verify OTP + Set New Password action
+  // Step 2: Verify 6-digit OTP only -> redirects to /reset-password
   const [verifyState, verifyFormAction, isVerifyPending] = useActionState<AuthState | null, FormData>(
-    verifyRecoveryOtpAction,
+    verifyRecoveryOtpOnlyAction,
     null
   )
 
@@ -53,6 +46,7 @@ export default function ForgotPasswordPage() {
     if (reqState?.success && reqState?.email) {
       setEmail(reqState.email)
       setStep('verify')
+      setOtp('')
       setCooldown(60)
       setResendMsg(null)
       setResendErr(null)
@@ -97,19 +91,18 @@ export default function ForgotPasswordPage() {
     <div className="min-h-[75dvh] flex items-center justify-center px-4 py-8 sm:py-12">
       <div className="w-full max-w-md p-6 sm:p-8 bg-[#FFFFFF] dark:bg-[#17152B] border border-[#E9E7EF] dark:border-[#2D2947] rounded-3xl shadow-[0_16px_45px_rgba(23,21,43,0.08)] dark:shadow-[0_16px_45px_rgba(0,0,0,0.45)] space-y-6 transition-all duration-300">
         {step === 'verify' ? (
-          /* ── STEP 2: ENTER OTP & NEW PASSWORD ──────────────────────── */
+          /* ── STEP 2: ENTER 6-DIGIT OTP ONLY ──────────────────────── */
           <div className="space-y-5">
             <div className="text-center space-y-2">
               <div className="w-13 h-13 rounded-2xl bg-violet-50 dark:bg-violet-950/60 border border-violet-100 dark:border-violet-900 mx-auto flex items-center justify-center text-[#7657FF] dark:text-[#8A6FFF]">
                 <ShieldCheck className="w-7 h-7" />
               </div>
               <h1 className="text-2xl font-black tracking-tight text-[#17152B] dark:text-[#F7F6F2]">
-                Enter 6-Digit OTP Code
+                Verify OTP Code
               </h1>
               <p className="text-xs sm:text-sm text-[#77758A] dark:text-[#9B98B2] leading-relaxed">
-                We sent a 6-digit code to{' '}
-                <span className="font-bold text-[#17152B] dark:text-[#F7F6F2] break-all">{email}</span>.
-                Enter the code below to reset your password.
+                Enter the 6-digit verification code sent to{' '}
+                <span className="font-bold text-[#17152B] dark:text-[#F7F6F2] break-all">{email}</span>
               </p>
             </div>
 
@@ -127,13 +120,12 @@ export default function ForgotPasswordPage() {
               </div>
             )}
 
-            <form action={verifyFormAction} className="space-y-4">
+            <form action={verifyFormAction} className="space-y-5">
               <input type="hidden" name="email" value={email} />
 
-              {/* 6-Digit OTP Input */}
               <div className="space-y-2 text-center">
                 <label className="text-xs font-bold text-[#17152B] dark:text-[#F7F6F2]">
-                  Verification Code (OTP)
+                  6-Digit OTP Code
                 </label>
                 <OtpInput
                   value={otp}
@@ -149,75 +141,19 @@ export default function ForgotPasswordPage() {
                 )}
               </div>
 
-              {/* New Password */}
-              <div className="space-y-1.5 pt-1">
-                <label className="text-xs font-bold text-[#17152B] dark:text-[#F7F6F2] flex items-center gap-1.5">
-                  <Lock className="w-3.5 h-3.5 text-[#7657FF]" />
-                  <span>New Strong Password</span>
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    name="password"
-                    required
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    autoComplete="new-password"
-                    placeholder="Min 8 chars, uppercase, lowercase & symbol"
-                    className="w-full px-4 pr-11 py-3 min-h-[44px] border border-[#E9E7EF] dark:border-[#2D2947] rounded-2xl bg-[#F7F6F2] dark:bg-[#211E38] text-[#17152B] dark:text-[#F7F6F2] text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#7657FF]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((p) => !p)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-[#77758A] hover:text-[#17152B] dark:hover:text-[#F7F6F2] cursor-pointer"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-                <PasswordStrengthMeter password={newPassword} />
-                {verifyState?.fieldErrors?.password && (
-                  <p className="text-xs text-red-500 font-semibold">
-                    {verifyState.fieldErrors.password[0]}
-                  </p>
-                )}
-              </div>
-
-              {/* Confirm Password */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#17152B] dark:text-[#F7F6F2] flex items-center gap-1.5">
-                  <Lock className="w-3.5 h-3.5 text-[#7657FF]" />
-                  <span>Confirm New Password</span>
-                </label>
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  name="confirmPassword"
-                  required
-                  autoComplete="new-password"
-                  placeholder="••••••••"
-                  className="w-full px-4 py-3 min-h-[44px] border border-[#E9E7EF] dark:border-[#2D2947] rounded-2xl bg-[#F7F6F2] dark:bg-[#211E38] text-[#17152B] dark:text-[#F7F6F2] text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#7657FF]"
-                />
-                {verifyState?.fieldErrors?.confirmPassword && (
-                  <p className="text-xs text-red-500 font-semibold">
-                    {verifyState.fieldErrors.confirmPassword[0]}
-                  </p>
-                )}
-              </div>
-
-              {/* Submit Button */}
               <button
                 type="submit"
                 disabled={isVerifyPending || otp.length !== 6}
-                className="w-full min-h-[48px] py-3.5 px-4 bg-[#7657FF] hover:bg-[#6343ED] active:scale-[0.98] disabled:opacity-50 text-white font-bold text-sm rounded-2xl transition-all duration-150 shadow-sm shadow-[#7657FF]/30 flex items-center justify-center gap-2 cursor-pointer mt-2"
+                className="w-full min-h-[48px] py-3.5 px-4 bg-[#7657FF] hover:bg-[#6343ED] active:scale-[0.98] disabled:opacity-50 text-white font-bold text-sm rounded-2xl transition-all duration-150 shadow-sm shadow-[#7657FF]/30 flex items-center justify-center gap-2 cursor-pointer"
               >
                 {isVerifyPending ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Verifying code & updating...</span>
+                    <span>Verifying OTP...</span>
                   </>
                 ) : (
                   <>
-                    <span>Verify OTP & Set Password</span>
+                    <span>Verify OTP Code</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
@@ -271,10 +207,10 @@ export default function ForgotPasswordPage() {
                 <KeyRound className="w-6 h-6" />
               </div>
               <h1 className="text-2xl font-black tracking-tight text-[#17152B] dark:text-[#F7F6F2]">
-                Reset via OTP Code
+                Forgot Password?
               </h1>
               <p className="text-xs sm:text-sm text-[#77758A] dark:text-[#9B98B2]">
-                Enter your registered Gmail address. We will send a 6-digit OTP code to verify and reset your password.
+                Enter your registered Gmail address. We will send a 6-digit OTP code to verify your identity.
               </p>
             </div>
 

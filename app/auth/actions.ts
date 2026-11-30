@@ -364,6 +364,48 @@ export async function resetPasswordAction(
   redirect('/login?message=Password+updated+successfully.+Please+sign+in.')
 }
 
+export async function verifyRecoveryOtpOnlyAction(
+  prevState: AuthState | null,
+  formData: FormData
+): Promise<AuthState> {
+  const email = (formData.get('email') as string)?.trim()
+  const token = (formData.get('token') as string)?.trim()
+
+  const validated = signupOtpSchema.safeParse({ email, token })
+  if (!validated.success) {
+    return {
+      error: 'Please enter a valid 6-digit OTP code.',
+      fieldErrors: validated.error.flatten().fieldErrors,
+      email,
+    }
+  }
+
+  const supabase = await createClient()
+  const { error: otpError } = await supabase.auth.verifyOtp({
+    email: validated.data.email,
+    token: validated.data.token,
+    type: 'recovery',
+  })
+
+  if (otpError) {
+    let msg = otpError.message
+    if (
+      msg.toLowerCase().includes('expired') ||
+      msg.toLowerCase().includes('invalid') ||
+      msg.toLowerCase().includes('token')
+    ) {
+      msg = 'Invalid or expired 6-digit OTP code. Please check Gmail or click Resend.'
+    }
+    return {
+      error: msg,
+      email: validated.data.email,
+    }
+  }
+
+  revalidatePath('/', 'layout')
+  redirect('/reset-password')
+}
+
 export async function verifyRecoveryOtpAction(
   prevState: AuthState | null,
   formData: FormData
