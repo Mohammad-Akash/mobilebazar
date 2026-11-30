@@ -1,92 +1,290 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <!-- Main gradient: deep purple → bright purple -->
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#5B3FE8"/>
-      <stop offset="100%" stop-color="#8B5CF6"/>
+
+    <!-- ── Dark premium background gradient (top-left → bottom-right) ── -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#0D0B1A"/>
+      <stop offset="100%" stop-color="#16103A"/>
     </linearGradient>
-    <!-- Phone shine -->
-    <linearGradient id="phoneShine" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
-      <stop offset="100%" stop-color="#E0D9FF" stop-opacity="0.85"/>
+
+    <!-- ── Radial glow behind phone ── -->
+    <radialGradient id="glowBehind" cx="50%" cy="50%" r="45%">
+      <stop offset="0%"   stop-color="#7657FF" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#7657FF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- ── Phone body gradient (dark glass) ── -->
+    <linearGradient id="phoneBody" x1="0%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%"   stop-color="#2A2060"/>
+      <stop offset="100%" stop-color="#12103A"/>
     </linearGradient>
-    <!-- Signal dot gradient -->
-    <linearGradient id="dot" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#34D399"/>
-      <stop offset="100%" stop-color="#10B981"/>
+
+    <!-- ── Phone edge highlight ── -->
+    <linearGradient id="phoneEdge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#9A80FF" stop-opacity="0.9"/>
+      <stop offset="60%"  stop-color="#5B3FE8" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#3A2BAA" stop-opacity="0.2"/>
     </linearGradient>
-    <!-- Clip rounded square -->
-    <clipPath id="squareClip">
-      <rect width="512" height="512" rx="128" ry="128"/>
+
+    <!-- ── Screen inner gradient ── -->
+    <linearGradient id="screenGrad" x1="0%" y1="0%" x2="60%" y2="100%">
+      <stop offset="0%"   stop-color="#1A1245"/>
+      <stop offset="100%" stop-color="#0A081E"/>
+    </linearGradient>
+
+    <!-- ── Price tag accent gradient ── -->
+    <linearGradient id="tagGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#7657FF"/>
+    </linearGradient>
+
+    <!-- ── Gold accent for premium badge ── -->
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#FCD34D"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+
+    <!-- ── Soft glow filter ── -->
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- ── Soft shadow for phone ── -->
+    <filter id="phoneShadow" x="-20%" y="-10%" width="140%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="20" flood-color="#7657FF" flood-opacity="0.4"/>
+    </filter>
+
+    <!-- ── Glow filter for sparkle dots ── -->
+    <filter id="sparkGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- ── Clip for rounded square background ── -->
+    <clipPath id="roundedBg">
+      <rect width="512" height="512" rx="116" ry="116"/>
     </clipPath>
+
   </defs>
 
-  <!-- Background rounded square -->
-  <rect width="512" height="512" rx="128" ry="128" fill="url(#bg)"/>
+  <!-- ══════════════════════════════════════════════════
+       LAYER 0 · Background
+  ══════════════════════════════════════════════════ -->
+  <rect width="512" height="512" rx="116" ry="116" fill="url(#bgGrad)"/>
 
-  <!-- Subtle inner glow / highlight at top-left -->
-  <ellipse cx="140" cy="140" rx="160" ry="140" fill="#FFFFFF" fill-opacity="0.08"/>
+  <!-- Subtle noise texture overlay (micro-pattern for premium depth) -->
+  <rect width="512" height="512" rx="116" ry="116"
+        fill="none" stroke="#7657FF" stroke-width="1.5" stroke-opacity="0.18"/>
 
-  <!-- ═══ PHONE BODY ═══ -->
-  <!-- Phone outline: clean white rounded rectangle -->
-  <rect x="148" y="90" width="216" height="332" rx="32" ry="32"
-        fill="url(#phoneShine)" opacity="1"/>
+  <!-- Top-center subtle radial light bleed -->
+  <ellipse cx="256" cy="40" rx="180" ry="80"
+           fill="#7657FF" fill-opacity="0.07"/>
 
-  <!-- Phone screen (dark inset) -->
-  <rect x="166" y="122" width="180" height="264" rx="16" ry="16"
-        fill="#1A1035"/>
+  <!-- ══════════════════════════════════════════════════
+       LAYER 1 · Background glow halo behind phone
+  ══════════════════════════════════════════════════ -->
+  <ellipse cx="256" cy="270" rx="140" ry="160"
+           fill="url(#glowBehind)"/>
 
-  <!-- Home button / notch area at top of screen -->
-  <rect x="220" y="110" width="72" height="10" rx="5" ry="5"
-        fill="#C4B9FF" opacity="0.5"/>
+  <!-- ══════════════════════════════════════════════════
+       LAYER 2 · Phone — slightly tilted for dynamism
+       Transform: rotate -6° around center of phone
+  ══════════════════════════════════════════════════ -->
+  <g transform="rotate(-6, 256, 270)" filter="url(#phoneShadow)">
 
-  <!-- ═══ SCREEN CONTENT (shopping/marketplace feel) ═══ -->
-  <!-- Price tag row 1 -->
-  <rect x="180" y="148" width="100" height="8" rx="4" fill="#7657FF" opacity="0.8"/>
-  <rect x="284" y="148" width="48" height="8" rx="4" fill="#34D399" opacity="0.9"/>
+    <!-- Phone body (glass dark pill) -->
+    <rect x="168" y="118" width="176" height="304" rx="30" ry="30"
+          fill="url(#phoneBody)"/>
 
-  <!-- Card 1 -->
-  <rect x="180" y="166" width="152" height="40" rx="10" fill="#FFFFFF" fill-opacity="0.08"/>
-  <rect x="190" y="176" width="28" height="20" rx="6" fill="#7657FF" opacity="0.5"/>
-  <rect x="226" y="179" width="60" height="6" rx="3" fill="#FFFFFF" opacity="0.7"/>
-  <rect x="226" y="190" width="40" height="5" rx="2" fill="#34D399" opacity="0.7"/>
+    <!-- Phone border (purple edge highlight) -->
+    <rect x="168" y="118" width="176" height="304" rx="30" ry="30"
+          fill="none" stroke="url(#phoneEdge)" stroke-width="2"/>
 
-  <!-- Card 2 -->
-  <rect x="180" y="214" width="152" height="40" rx="10" fill="#FFFFFF" fill-opacity="0.08"/>
-  <rect x="190" y="224" width="28" height="20" rx="6" fill="#8B5CF6" opacity="0.5"/>
-  <rect x="226" y="227" width="55" height="6" rx="3" fill="#FFFFFF" opacity="0.7"/>
-  <rect x="226" y="238" width="38" height="5" rx="2" fill="#34D399" opacity="0.7"/>
+    <!-- Left edge shine (slim white line, top 40%) -->
+    <line x1="170" y1="145" x2="170" y2="250"
+          stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.12"
+          stroke-linecap="round"/>
 
-  <!-- Card 3 -->
-  <rect x="180" y="262" width="152" height="40" rx="10" fill="#FFFFFF" fill-opacity="0.08"/>
-  <rect x="190" y="272" width="28" height="20" rx="6" fill="#6D28D9" opacity="0.5"/>
-  <rect x="226" y="275" width="65" height="6" rx="3" fill="#FFFFFF" opacity="0.7"/>
-  <rect x="226" y="286" width="45" height="5" rx="2" fill="#34D399" opacity="0.7"/>
+    <!-- Screen inset -->
+    <rect x="183" y="148" width="146" height="240" rx="18" ry="18"
+          fill="url(#screenGrad)"/>
 
-  <!-- Bottom nav bar on screen -->
-  <rect x="180" y="330" width="152" height="40" rx="8" fill="#FFFFFF" fill-opacity="0.05"/>
-  <!-- Nav icons -->
-  <circle cx="210" cy="350" r="6" fill="#7657FF" opacity="0.8"/>
-  <circle cx="246" cy="350" r="6" fill="#FFFFFF" opacity="0.3"/>
-  <circle cx="282" cy="350" r="6" fill="#FFFFFF" opacity="0.3"/>
-  <circle cx="318" cy="350" r="6" fill="#FFFFFF" opacity="0.3"/>
+    <!-- Screen glass reflection (top-left corner arc) -->
+    <path d="M183 160 Q183 148 196 148 L290 148 Q296 148 296 154"
+          stroke="#FFFFFF" stroke-width="1" fill="none" stroke-opacity="0.14"
+          stroke-linecap="round"/>
 
-  <!-- ═══ SIGNAL / WIFI BADGE (top-right accent) ═══ -->
-  <circle cx="368" cy="144" r="40" fill="url(#dot)" opacity="0.95"/>
-  <!-- WiFi arcs inside the green dot -->
-  <path d="M352 148 Q368 128 384 148" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.9"/>
-  <path d="M358 155 Q368 140 378 155" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.9"/>
-  <circle cx="368" cy="161" r="4.5" fill="#FFFFFF"/>
+    <!-- ── Dynamic island / notch ── -->
+    <rect x="232" y="140" width="48" height="6" rx="3" ry="3"
+          fill="#0A0820"/>
 
-  <!-- ═══ BOTTOM LABEL BAR ═══ -->
-  <rect x="80" y="440" width="352" height="42" rx="14" fill="#FFFFFF" fill-opacity="0.12"/>
-  <text x="256" y="470"
+    <!-- ══ SCREEN CONTENT — marketplace cards ══ -->
+
+    <!-- Header bar -->
+    <rect x="183" y="148" width="146" height="28" rx="0" ry="0"
+          fill="#0D0B22" fill-opacity="0.6"/>
+    <circle cx="200" cy="162" r="6" fill="#7657FF" fill-opacity="0.8"/>
+    <rect x="212" y="158" width="55" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.5"/>
+    <rect x="312" y="158" width="12" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.3"/>
+    <rect x="300" y="158" width="8" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.3"/>
+
+    <!-- Card 1 (top listing) -->
+    <rect x="192" y="184" width="128" height="52" rx="10" ry="10"
+          fill="#FFFFFF" fill-opacity="0.04"/>
+    <rect x="192" y="184" width="128" height="52" rx="10" ry="10"
+          fill="none" stroke="#FFFFFF" stroke-width="0.6" stroke-opacity="0.1"/>
+    <!-- Thumbnail placeholder -->
+    <rect x="200" y="192" width="32" height="36" rx="6" ry="6"
+          fill="#7657FF" fill-opacity="0.3"/>
+    <!-- Phone mini icon in thumbnail -->
+    <rect x="210" y="197" width="12" height="20" rx="3" ry="3"
+          fill="#A78BFA" fill-opacity="0.9"/>
+    <!-- Card text lines -->
+    <rect x="241" y="194" width="66" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.75"/>
+    <rect x="241" y="204" width="44" height="4" rx="2" fill="#A78BFA" fill-opacity="0.6"/>
+    <!-- Price badge -->
+    <rect x="241" y="216" width="52" height="14" rx="4" ry="4"
+          fill="#7657FF" fill-opacity="0.9"/>
+    <rect x="245" y="220" width="30" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.9"/>
+
+    <!-- Card 2 -->
+    <rect x="192" y="244" width="128" height="52" rx="10" ry="10"
+          fill="#FFFFFF" fill-opacity="0.04"/>
+    <rect x="192" y="244" width="128" height="52" rx="10" ry="10"
+          fill="none" stroke="#FFFFFF" stroke-width="0.6" stroke-opacity="0.1"/>
+    <rect x="200" y="252" width="32" height="36" rx="6" ry="6"
+          fill="#A78BFA" fill-opacity="0.2"/>
+    <rect x="210" y="257" width="12" height="20" rx="3" ry="3"
+          fill="#C4B5FD" fill-opacity="0.9"/>
+    <rect x="241" y="254" width="58" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.75"/>
+    <rect x="241" y="264" width="40" height="4" rx="2" fill="#A78BFA" fill-opacity="0.6"/>
+    <rect x="241" y="276" width="52" height="14" rx="4" ry="4"
+          fill="#6D28D9" fill-opacity="0.9"/>
+    <rect x="245" y="280" width="30" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.9"/>
+
+    <!-- Card 3 (smaller / dimmed) -->
+    <rect x="192" y="304" width="128" height="52" rx="10" ry="10"
+          fill="#FFFFFF" fill-opacity="0.025"/>
+    <rect x="192" y="304" width="128" height="52" rx="10" ry="10"
+          fill="none" stroke="#FFFFFF" stroke-width="0.6" stroke-opacity="0.07"/>
+    <rect x="200" y="312" width="32" height="36" rx="6" ry="6"
+          fill="#5B3FE8" fill-opacity="0.2"/>
+    <rect x="210" y="317" width="12" height="20" rx="3" ry="3"
+          fill="#8B70FF" fill-opacity="0.7"/>
+    <rect x="241" y="314" width="50" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.5"/>
+    <rect x="241" y="324" width="36" height="4" rx="2" fill="#A78BFA" fill-opacity="0.4"/>
+    <rect x="241" y="336" width="52" height="14" rx="4" ry="4"
+          fill="#4C1D95" fill-opacity="0.7"/>
+    <rect x="245" y="340" width="28" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.7"/>
+
+    <!-- Bottom nav pill on screen -->
+    <rect x="210" y="366" width="92" height="12" rx="6" ry="6"
+          fill="#FFFFFF" fill-opacity="0.06"/>
+    <circle cx="233" cy="372" r="3.5" fill="#7657FF" fill-opacity="0.9"/>
+    <circle cx="250" cy="372" r="3.5" fill="#FFFFFF" fill-opacity="0.2"/>
+    <circle cx="267" cy="372" r="3.5" fill="#FFFFFF" fill-opacity="0.2"/>
+    <circle cx="284" cy="372" r="3.5" fill="#FFFFFF" fill-opacity="0.2"/>
+
+    <!-- Home indicator bar -->
+    <rect x="232" y="406" width="48" height="4" rx="2" ry="2"
+          fill="#FFFFFF" fill-opacity="0.2"/>
+
+  </g>
+
+  <!-- ══════════════════════════════════════════════════
+       LAYER 3 · Premium price-tag badge (bottom-right of phone)
+  ══════════════════════════════════════════════════ -->
+  <g transform="rotate(-6, 256, 270)">
+    <!-- Outer glow ring -->
+    <circle cx="338" cy="368" r="34" fill="#7657FF" fill-opacity="0.2" filter="url(#glow)"/>
+    <!-- Badge circle -->
+    <circle cx="338" cy="368" r="28" fill="url(#tagGrad)"/>
+    <!-- Inner border -->
+    <circle cx="338" cy="368" r="28" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-opacity="0.3"/>
+    <!-- Tag icon: price label shape -->
+    <!-- Main rectangle -->
+    <rect x="325" y="358" width="20" height="20" rx="3" ry="3"
+          fill="#FFFFFF" fill-opacity="0.95"/>
+    <!-- Tag notch (right side triangle) -->
+    <polygon points="345,364 351,368 345,372" fill="#FFFFFF" fill-opacity="0.95"/>
+    <!-- Tag hole -->
+    <circle cx="329" cy="362" r="2" fill="url(#tagGrad)"/>
+    <!-- Price lines on tag -->
+    <rect x="329" y="366" width="11" height="2" rx="1" fill="#7657FF" fill-opacity="0.8"/>
+    <rect x="329" y="371" width="8"  height="2" rx="1" fill="#7657FF" fill-opacity="0.5"/>
+    <!-- Rs symbol on badge -->
+    <text x="338" y="373" font-family="Arial" font-size="10" font-weight="900"
+          fill="#7657FF" text-anchor="middle" fill-opacity="0">₨</text>
+  </g>
+
+  <!-- ══════════════════════════════════════════════════
+       LAYER 4 · Sparkle / star accents (premium feel)
+  ══════════════════════════════════════════════════ -->
+
+  <!-- Top-right sparkle -->
+  <g filter="url(#sparkGlow)" opacity="0.9">
+    <line x1="390" y1="88" x2="390" y2="104" stroke="#A78BFA" stroke-width="2" stroke-linecap="round"/>
+    <line x1="382" y1="96" x2="398" y2="96" stroke="#A78BFA" stroke-width="2" stroke-linecap="round"/>
+    <line x1="384" y1="90" x2="396" y2="102" stroke="#A78BFA" stroke-width="1" stroke-linecap="round" stroke-opacity="0.5"/>
+    <line x1="396" y1="90" x2="384" y2="102" stroke="#A78BFA" stroke-width="1" stroke-linecap="round" stroke-opacity="0.5"/>
+  </g>
+
+  <!-- Top-left small sparkle -->
+  <g filter="url(#sparkGlow)" opacity="0.7">
+    <line x1="128" y1="140" x2="128" y2="150" stroke="#C4B5FD" stroke-width="1.5" stroke-linecap="round"/>
+    <line x1="123" y1="145" x2="133" y2="145" stroke="#C4B5FD" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Bottom-left sparkle -->
+  <g filter="url(#sparkGlow)" opacity="0.6">
+    <line x1="108" y1="380" x2="108" y2="394" stroke="#7657FF" stroke-width="2" stroke-linecap="round"/>
+    <line x1="101" y1="387" x2="115" y2="387" stroke="#7657FF" stroke-width="2" stroke-linecap="round"/>
+    <line x1="103" y1="382" x2="113" y2="392" stroke="#7657FF" stroke-width="1" stroke-linecap="round" stroke-opacity="0.5"/>
+    <line x1="113" y1="382" x2="103" y2="392" stroke="#7657FF" stroke-width="1" stroke-linecap="round" stroke-opacity="0.5"/>
+  </g>
+
+  <!-- Floating dot cluster (top area) -->
+  <circle cx="150" cy="88" r="3.5" fill="#7657FF" fill-opacity="0.6" filter="url(#sparkGlow)"/>
+  <circle cx="164" cy="78"  r="2"   fill="#A78BFA" fill-opacity="0.5" filter="url(#sparkGlow)"/>
+  <circle cx="380" cy="128" r="2.5" fill="#A78BFA" fill-opacity="0.5" filter="url(#sparkGlow)"/>
+  <circle cx="410" cy="140" r="1.5" fill="#C4B5FD" fill-opacity="0.4"/>
+  <circle cx="92"  cy="310" r="2"   fill="#7657FF" fill-opacity="0.4"/>
+  <circle cx="82"  cy="295" r="1.5" fill="#A78BFA" fill-opacity="0.3"/>
+
+  <!-- ══════════════════════════════════════════════════
+       LAYER 5 · Bottom label area (like Revolut-style)
+  ══════════════════════════════════════════════════ -->
+
+  <!-- Subtle bottom tint band -->
+  <rect x="0" y="435" width="512" height="77" rx="0" ry="0"
+        fill="#000000" fill-opacity="0.25" clip-path="url(#roundedBg)"/>
+
+  <!-- Brand monogram "MB" in a mini pill — elegant instead of full text -->
+  <rect x="192" y="450" width="128" height="38" rx="12" ry="12"
+        fill="#FFFFFF" fill-opacity="0.07"/>
+  <rect x="192" y="450" width="128" height="38" rx="12" ry="12"
+        fill="none" stroke="#FFFFFF" stroke-width="0.8" stroke-opacity="0.15"/>
+
+  <!-- "M" letter -->
+  <text x="224" y="476"
         font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif"
-        font-size="26"
-        font-weight="900"
-        text-anchor="middle"
-        fill="#FFFFFF"
-        letter-spacing="-0.5">
-    Mobile<tspan fill="#A5F3B6">Bazar</tspan>
-  </text>
+        font-size="18" font-weight="900" fill="#FFFFFF"
+        text-anchor="middle" letter-spacing="1" fill-opacity="0.95">M</text>
+
+  <!-- Dot separator -->
+  <circle cx="256" cy="469" r="2.5" fill="#7657FF" fill-opacity="0.9"/>
+
+  <!-- "B" letter -->
+  <text x="288" y="476"
+        font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif"
+        font-size="18" font-weight="900" fill="#7657FF"
+        text-anchor="middle" letter-spacing="1" fill-opacity="1">B</text>
+
 </svg>
