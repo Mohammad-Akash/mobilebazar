@@ -24,8 +24,9 @@ export function Footer() {
               href="/"
               className="inline-flex items-center gap-2 text-lg font-black tracking-tight min-h-[44px]"
             >
-              <div className="w-8 h-8 rounded-xl bg-[#7657FF] flex items-center justify-center text-white shadow-xs">
-                <Smartphone className="w-4 h-4 stroke-[2.2]" />
+              <div className="w-8 h-8 rounded-xl overflow-hidden shadow-xs shrink-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/logo.jpg" alt="MobileBazar Logo" className="w-full h-full object-cover" />
               </div>
               <span>
                 Mobile<span className="text-[#7657FF]">Bazar</span>

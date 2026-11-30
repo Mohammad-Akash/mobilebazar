@@ -52,8 +52,9 @@ export async function Header() {
             href="/"
             className="flex items-center gap-2 group whitespace-nowrap text-lg font-black tracking-tight text-[#17152B] dark:text-[#F7F6F2] py-2 min-h-[44px]"
           >
-            <div className="w-8 h-8 rounded-xl bg-[#7657FF] flex items-center justify-center text-white shadow-sm transition-transform group-hover:scale-105 shrink-0">
-              <Smartphone className="w-4 h-4 stroke-[2.2]" />
+            <div className="w-8 h-8 rounded-xl overflow-hidden shadow-sm transition-transform group-hover:scale-105 shrink-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo.jpg" alt="MobileBazar Logo" className="w-full h-full object-cover" />
             </div>
             <span>
               Mobile<span className="text-[#7657FF]">Bazar</span>
