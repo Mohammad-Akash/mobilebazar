@@ -75,11 +75,11 @@ export default function ResetPasswordPage() {
               <span>Recovery session not found or expired</span>
             </p>
             <p>
-              Please click the <strong>Reset password</strong> link from Gmail in this browser, or{' '}
+              Please verify your 6-digit OTP code from{' '}
               <Link href="/forgot-password" className="underline font-bold">
-                request a new reset email / OTP
-              </Link>
-              .
+                Forgot Password
+              </Link>{' '}
+              first.
             </p>
           </div>
         )}
@@ -161,7 +161,7 @@ export default function ResetPasswordPage() {
             className="font-bold text-[#7657FF] dark:text-[#8A6FFF] hover:underline inline-flex items-center gap-1 min-h-[44px]"
           >
             <KeyRound className="w-3.5 h-3.5" />
-            <span>Request New Reset Link</span>
+            <span>Reset using 6-Digit OTP</span>
           </Link>
           <Link
             href="/login"
