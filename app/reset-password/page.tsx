@@ -1,18 +1,50 @@
 'use client'
 
-import { useActionState, useState } from 'react'
+import { useActionState, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { resetPasswordAction, type AuthState } from '@/app/auth/actions'
+import { createClient } from '@/src/lib/supabase/client'
 import { PasswordStrengthMeter } from '@/app/components/auth/PasswordStrengthMeter'
 import { ShieldCheck, Lock, ArrowRight, AlertCircle, Loader2, Eye, EyeOff, KeyRound } from 'lucide-react'
 
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [sessionChecked, setSessionChecked] = useState(false)
+  const [hasSession, setHasSession] = useState(true)
   const [state, formAction, isPending] = useActionState<AuthState | null, FormData>(
     resetPasswordAction,
     null
   )
+
+  useEffect(() => {
+    const supabase = createClient()
+    let active = true
+
+    async function checkSession() {
+      // Handle implicit recovery hash (#access_token=...&refresh_token=...&type=recovery) if present
+      if (typeof window !== 'undefined' && window.location.hash.includes('access_token=')) {
+        const hashParams = new URLSearchParams(window.location.hash.slice(1))
+        const access_token = hashParams.get('access_token')
+        const refresh_token = hashParams.get('refresh_token')
+        if (access_token && refresh_token) {
+          await supabase.auth.setSession({ access_token, refresh_token })
+          window.history.replaceState(null, '', window.location.pathname)
+        }
+      }
+
+      const { data } = await supabase.auth.getUser()
+      if (active) {
+        setHasSession(Boolean(data.user))
+        setSessionChecked(true)
+      }
+    }
+
+    checkSession()
+    return () => {
+      active = false
+    }
+  }, [])
 
   return (
     <div className="min-h-[75dvh] flex items-center justify-center px-4 py-8 sm:py-12">
@@ -33,6 +65,22 @@ export default function ResetPasswordPage() {
           <div className="p-3.5 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-2xl text-xs text-red-700 dark:text-red-300 flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{state.error}</span>
+          </div>
+        )}
+
+        {sessionChecked && !hasSession && !state?.error && (
+          <div className="p-3.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-2xl text-xs text-amber-800 dark:text-amber-300 space-y-1.5">
+            <p className="font-bold flex items-center gap-1.5">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>Recovery session not found or expired</span>
+            </p>
+            <p>
+              Please click the <strong>Reset password</strong> link from Gmail in this browser, or{' '}
+              <Link href="/forgot-password" className="underline font-bold">
+                request a new reset email / OTP
+              </Link>
+              .
+            </p>
           </div>
         )}
 
@@ -113,7 +161,7 @@ export default function ResetPasswordPage() {
             className="font-bold text-[#7657FF] dark:text-[#8A6FFF] hover:underline inline-flex items-center gap-1 min-h-[44px]"
           >
             <KeyRound className="w-3.5 h-3.5" />
-            <span>Reset using 6-Digit OTP</span>
+            <span>Request New Reset Link</span>
           </Link>
           <Link
             href="/login"

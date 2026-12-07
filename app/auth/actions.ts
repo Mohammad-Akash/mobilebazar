@@ -2,7 +2,7 @@
 
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
-import { headers } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { z } from 'zod'
 import { createClient } from '@/src/lib/supabase/server'
 import { checkRateLimit } from '@/src/lib/rate-limit'
@@ -85,6 +85,23 @@ function getSafeRedirectPath(rawPath: string | null | undefined): string {
     return '/'
   }
   return rawPath
+}
+
+async function getRequestOrigin(): Promise<string | undefined> {
+  try {
+    const headerList = await headers()
+    const originHeader = headerList.get('origin')
+    if (originHeader) return originHeader
+
+    const host = headerList.get('x-forwarded-host') || headerList.get('host')
+    if (!host) return undefined
+
+    const proto =
+      headerList.get('x-forwarded-proto') || (host.includes('localhost') ? 'http' : 'https')
+    return `${proto}://${host}`
+  } catch {
+    return undefined
+  }
 }
 
 export type AuthState = {
@@ -171,20 +188,8 @@ export async function signupAction(
     }
   }
 
-  let emailRedirectTo: string | undefined
-  try {
-    const headerList = await headers()
-    const origin =
-      headerList.get('origin') ||
-      (headerList.get('x-forwarded-host')
-        ? `${headerList.get('x-forwarded-proto') || 'https'}://${headerList.get('x-forwarded-host')}`
-        : undefined)
-    if (origin) {
-      emailRedirectTo = `${origin}/auth/confirm`
-    }
-  } catch {
-    // Fallback to Supabase default Site URL
-  }
+  const origin = await getRequestOrigin()
+  const emailRedirectTo = origin ? `${origin}/auth/confirm` : undefined
 
   const supabase = await createClient()
   const { data, error } = await supabase.auth.signUp({
@@ -257,20 +262,8 @@ export async function forgotPasswordAction(
     }
   }
 
-  let redirectTo: string | undefined
-  try {
-    const headerList = await headers()
-    const origin =
-      headerList.get('origin') ||
-      (headerList.get('x-forwarded-host')
-        ? `${headerList.get('x-forwarded-proto') || 'https'}://${headerList.get('x-forwarded-host')}`
-        : undefined)
-    if (origin) {
-      redirectTo = `${origin}/auth/confirm?next=/reset-password`
-    }
-  } catch {
-    // fallback
-  }
+  const origin = await getRequestOrigin()
+  const redirectTo = origin ? `${origin}/auth/confirm?next=/reset-password` : undefined
 
   const supabase = await createClient()
   const { error } = await supabase.auth.resetPasswordForEmail(validated.data.email, {
@@ -284,6 +277,18 @@ export async function forgotPasswordAction(
       }
     }
     return { error: error.message }
+  }
+
+  // Fallback marker if Supabase strips ?next=/reset-password and redirects to Site URL /
+  try {
+    const cookieStore = await cookies()
+    cookieStore.set('mb_pending_recovery', '1', {
+      path: '/',
+      maxAge: 1800,
+      sameSite: 'lax',
+    })
+  } catch {
+    // ignore cookie errors
   }
 
   return {
@@ -300,20 +305,8 @@ export async function resendVerificationAction(email: string): Promise<{
     return { error: 'Invalid email address.' }
   }
 
-  let emailRedirectTo: string | undefined
-  try {
-    const headerList = await headers()
-    const origin =
-      headerList.get('origin') ||
-      (headerList.get('x-forwarded-host')
-        ? `${headerList.get('x-forwarded-proto') || 'https'}://${headerList.get('x-forwarded-host')}`
-        : undefined)
-    if (origin) {
-      emailRedirectTo = `${origin}/auth/confirm`
-    }
-  } catch {
-    // fallback
-  }
+  const origin = await getRequestOrigin()
+  const emailRedirectTo = origin ? `${origin}/auth/confirm` : undefined
 
   const supabase = await createClient()
   const { error } = await supabase.auth.resend({

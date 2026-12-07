@@ -167,7 +167,7 @@ export default function ForgotPasswordScreen() {
                 </View>
                 <Text style={[styles.title, { color: palette.text }]}>Forgot Password?</Text>
                 <Text style={[styles.sub, { color: palette.textSecondary }]}>
-                  Enter your registered Gmail address. We will send a 6-digit OTP code to verify your identity.
+                  Enter your registered Gmail address to receive a password reset email or 6-digit OTP code.
                 </Text>
 
                 {errorMsg ? (
@@ -193,7 +193,7 @@ export default function ForgotPasswordScreen() {
                   {loading ? (
                     <ActivityIndicator color="#FFFFFF" />
                   ) : (
-                    <Text style={styles.btnText}>Send 6-Digit OTP Code</Text>
+                    <Text style={styles.btnText}>Send Reset Email</Text>
                   )}
                 </TouchableOpacity>
               </>
@@ -204,10 +204,11 @@ export default function ForgotPasswordScreen() {
                 <View style={styles.iconBadge}>
                   <Ionicons name="shield-checkmark-outline" size={26} color={BrandColors.primary} />
                 </View>
-                <Text style={[styles.title, { color: palette.text }]}>Verify OTP Code</Text>
+                <Text style={[styles.title, { color: palette.text }]}>Check Your Email</Text>
                 <Text style={[styles.sub, { color: palette.textSecondary }]}>
-                  Enter the 6-digit verification code sent to{' '}
+                  Enter the 6-digit OTP code sent to{' '}
                   <Text style={{ fontWeight: '800', color: palette.text }}>{email.trim()}</Text>
+                  . If Gmail shows a reset link instead of a code, click the link on the web or enable {'{{ .Token }}'} in Supabase email templates.
                 </Text>
 
                 {infoMsg ? (

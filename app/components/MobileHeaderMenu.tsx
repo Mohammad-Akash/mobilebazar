@@ -163,7 +163,7 @@ export function MobileHeaderMenu({
               >
                 <div className="w-8 h-8 rounded-xl overflow-hidden shadow-xs shrink-0">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/logo.svg" alt="MobileBazar Logo" className="w-full h-full object-cover" />
+                  <img src="/logo.jpg" alt="MobileBazar Logo" className="w-full h-full object-cover" />
                 </div>
                 <span>
                   Mobile<span className="text-[#7657FF]">Bazar</span>

@@ -15,6 +15,21 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse
   }
 
+  // If Supabase fell back to Site URL `/` with auth confirmation params, forward to `/auth/confirm`
+  if (request.nextUrl.pathname === '/') {
+    const params = request.nextUrl.searchParams
+    const hasCode = params.has('code')
+    const hasTokenHash = params.has('token_hash') && params.has('type')
+    if (hasCode || hasTokenHash) {
+      const confirmUrl = request.nextUrl.clone()
+      confirmUrl.pathname = '/auth/confirm'
+      if (!confirmUrl.searchParams.has('next') && params.get('type') === 'recovery') {
+        confirmUrl.searchParams.set('next', '/reset-password')
+      }
+      return NextResponse.redirect(confirmUrl)
+    }
+  }
+
   // ── Performance: skip the network round-trip when it is not needed ──────────
   // 1. Next.js prefetch requests never need a refreshed session cookie.
   // 2. If there is no Supabase auth cookie the user is logged-out; nothing to
